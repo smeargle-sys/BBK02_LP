@@ -1,70 +1,51 @@
 /**
- * ============================================================
- *  KONFIGURASI LANDING PAGE
- * ============================================================
- *  Edit file ini untuk mengatur judul dan daftar web app.
- *
- *  Setiap app:
- *    name        (wajib)  Nama aplikasi
- *    url         (wajib)  Alamat aplikasi (https://..., atau path relatif)
- *    icon        (opsional) Salah satu dari:
- *                  - emoji              → "📊"
- *                  - URL / path gambar  → "https://…/logo.png" atau "icons/hr.svg"
- *                  - "favicon"          → ambil /favicon.ico dari domain app
- *                  - dikosongkan        → inisial nama dengan warna otomatis
- *    description (opsional) Keterangan singkat
- *    category    (opsional) Nama grup; app dikelompokkan per kategori
- *    newTab      (opsional) true/false, menimpa setting openInNewTab
- *
- *  Tips: buka admin.html → tombol "Kelola" untuk menambah/mengedit app
- *  secara visual, lalu klik "Ekspor config.js" dan ganti file ini.
- * ============================================================
+ * Konfigurasi Landing Page — diekspor 28/11/2026, 13.16.44
+ * Ganti file config.js di server dengan file ini.
  */
 window.LP_CONFIG = {
-  title: "App Launcher",
-  subtitle: "Semua aplikasi web dalam satu tempat",
-  logo: "🚀",            // emoji, URL/path gambar, atau kosong (inisial judul)
-  accent: "#4f46e5",     // warna aksen
-  theme: "auto",         // "auto" | "light" | "dark"
-  openInNewTab: true,
-  allowEdit: true,       // false = sembunyikan tombol "Kelola" di admin.html
-  showClock: true,
-
-  apps: [
+  "title": "App Launcher",
+  "subtitle": "Semua aplikasi web dalam satu tempat",
+  "logo": "🚀",
+  "accent": "#4f46e5",
+  "theme": "auto",
+  "openInNewTab": true,
+  "allowEdit": true,
+  "showClock": true,
+  "apps": [
     {
-      name: "GitHub",
-      url: "https://github.com",
-      icon: "favicon",
-      description: "Repositori kode & pull request",
-      category: "Development"
+      "name": "Dashboard Sensus",
+      "url": "https://smeargle-sys.github.io/SENSUS_DASHBOARD_BBK02/view.html",
+      "icon": "📊",
+      "description": "Dashboard Monitoring Sensus Jamaah Babakan Barat",
+      "category": "SENSUS"
     },
     {
-      name: "Grafana",
-      url: "https://grafana.example.com",
-      icon: "📈",
-      description: "Dashboard monitoring server",
-      category: "Monitoring"
+      "name": "ADMIN SENSUS",
+      "url": "https://smeargle-sys.github.io/SENSUS_DASHBOARD_BBK02/",
+      "icon": "👨🏻‍💻",
+      "description": "ADMIN SENSUS KELOMPOK BABAKAN BARAT",
+      "category": "SENSUS"
     },
     {
-      name: "Status Page",
-      url: "https://status.example.com",
-      icon: "🟢",
-      description: "Status layanan",
-      category: "Monitoring"
+      "name": "Zakat",
+      "url": "https://smeargle-sys.github.io/ZAKAT_BBK02/",
+      "icon": "💰",
+      "description": "Kelola Zakat",
+      "category": "Zakat"
     },
     {
-      name: "Google Drive",
-      url: "https://drive.google.com",
-      icon: "favicon",
-      description: "Dokumen & file tim",
-      category: "Produktivitas"
+      "name": "PRESENSI - KIOSK",
+      "url": "https://smeargle-sys.github.io/WEB_ABSEN_BBK02/kiosk.html",
+      "icon": "📸",
+      "description": "Layanan Presensi Mandiri",
+      "category": "PRESENSI"
     },
     {
-      name: "Sistem Absensi",
-      url: "https://absensi.example.com",
-      icon: "",
-      description: "Presensi & cuti karyawan",
-      category: "Produktivitas"
+      "name": "PRESENSI - PETUGAS",
+      "url": "https://smeargle-sys.github.io/WEB_ABSEN_BBK02/",
+      "icon": "📋",
+      "description": "Halaman Input Presensi dari Petugas",
+      "category": "PRESENSI"
     }
   ]
 };
