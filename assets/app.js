@@ -15,6 +15,7 @@
   };
   var cfg = Object.assign({}, DEFAULTS, window.LP_CONFIG || {});
   var LS_APPS = 'lp.apps.v1';
+  var LS_BACKUP = 'lp.apps.backup';
   var LS_THEME = 'lp.theme';
   var ALL = '__all__';
   var OTHER = 'Lainnya';
@@ -68,9 +69,39 @@
   var apps = loaded.apps;
   var state = { query: '', category: ALL, editing: false, local: loaded.local, editId: null };
 
+  // Bentuk ringkas app (sama seperti yang ditulis ke config.js) untuk ekspor & perbandingan
+  function cleanApps(list) {
+    return (list || apps).map(function (a) {
+      var o = { name: a.name, url: a.url };
+      if (a.icon) o.icon = a.icon;
+      if (a.description) o.description = a.description;
+      if (a.category) o.category = a.category;
+      if (typeof a.newTab === 'boolean' && a.newTab !== cfg.openInNewTab) o.newTab = a.newTab;
+      return o;
+    });
+  }
+
+  function differsFromConfig() {
+    return JSON.stringify(cleanApps(apps)) !== JSON.stringify(cleanApps((cfg.apps || []).map(normalize)));
+  }
+
+  // Simpan ke browser hanya bila berbeda dari config.js; bila sama, ikuti config.js lagi
   function persist() {
-    localStorage.setItem(LS_APPS, JSON.stringify(apps));
-    state.local = true;
+    if (differsFromConfig()) {
+      localStorage.setItem(LS_APPS, JSON.stringify(apps));
+      state.local = true;
+    } else {
+      localStorage.removeItem(LS_APPS);
+      state.local = false;
+    }
+  }
+  if (state.local) persist();
+
+  function readBackup() {
+    try {
+      var b = JSON.parse(localStorage.getItem(LS_BACKUP) || 'null');
+      return b && Array.isArray(b.apps) ? b : null;
+    } catch (e) { return null; }
   }
 
   /* ---------------- Helpers ---------------- */
@@ -348,7 +379,13 @@
 
     if (VIEWER) return;
     $('#editbar').hidden = !state.editing;
-    $('#localNote').hidden = !state.local;
+    $('#unsynced').hidden = !state.local;
+    var backup = readBackup();
+    $('#backupNote').hidden = !backup;
+    if (backup) {
+      $('#backupText').textContent = 'Cadangan sebelum reset tersedia (' + backup.apps.length + ' app, ' +
+        new Date(backup.at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + ').';
+    }
     $('#editBtn').classList.toggle('is-active', state.editing);
     $('#editBtn span').textContent = state.editing ? 'Selesai' : 'Kelola';
   }
@@ -480,17 +517,6 @@
   }
 
   /* ---------------- Import / Export ---------------- */
-  function cleanApps() {
-    return apps.map(function (a) {
-      var o = { name: a.name, url: a.url };
-      if (a.icon) o.icon = a.icon;
-      if (a.description) o.description = a.description;
-      if (a.category) o.category = a.category;
-      if (typeof a.newTab === 'boolean' && a.newTab !== cfg.openInNewTab) o.newTab = a.newTab;
-      return o;
-    });
-  }
-
   function download(filename, text, type) {
     var blob = new Blob([text], { type: type });
     var link = document.createElement('a');
@@ -504,7 +530,7 @@
 
   on('#addBtn', 'click', function () { openDialog(null); });
 
-  on('#exportJsBtn', 'click', function () {
+  function exportConfig() {
     var out = Object.assign({}, cfg, { apps: cleanApps() });
     var text =
       '/**\n * Konfigurasi Landing Page — diekspor ' + new Date().toLocaleString('id-ID') + '\n' +
@@ -512,7 +538,9 @@
       'window.LP_CONFIG = ' + JSON.stringify(out, null, 2) + ';\n';
     download('config.js', text, 'text/javascript');
     toast('config.js diunduh');
-  });
+  }
+  on('#exportJsBtn', 'click', exportConfig);
+  on('#unsyncedExport', 'click', exportConfig);
 
   on('#exportJsonBtn', 'click', function () {
     download('apps.json', JSON.stringify(cleanApps(), null, 2), 'application/json');
@@ -545,12 +573,32 @@
   });
 
   on('#resetBtn', 'click', function () {
-    if (!confirm('Buang semua perubahan lokal dan kembali ke isi config.js?')) return;
+    if (!state.local) { toast('Sudah sama dengan config.js'); return; }
+    if (!confirm('Kembali ke isi config.js?\n\nDaftar saat ini akan dicadangkan dan bisa dipulihkan lewat tombol "Pulihkan".')) return;
+    var backup = { at: new Date().toISOString(), apps: cleanApps() };
+    localStorage.setItem(LS_BACKUP, JSON.stringify(backup));
+    download('apps-cadangan-' + backup.at.slice(0, 10) + '.json', JSON.stringify(backup.apps, null, 2), 'application/json');
     localStorage.removeItem(LS_APPS);
     apps = (cfg.apps || []).map(normalize);
     state.local = false;
     render();
-    toast('Kembali ke config.js');
+    toast('Kembali ke config.js — cadangan disimpan');
+  });
+
+  on('#restoreBtn', 'click', function () {
+    var b = readBackup();
+    if (!b || !confirm('Pulihkan ' + b.apps.length + ' app dari cadangan? Daftar saat ini akan diganti.')) return;
+    apps = b.apps.map(normalize);
+    persist();
+    localStorage.removeItem(LS_BACKUP);
+    render();
+    toast('Cadangan dipulihkan');
+  });
+
+  on('#dismissBackup', 'click', function () {
+    if (!confirm('Hapus cadangan ini? Tindakan ini tidak bisa dibatalkan.')) return;
+    localStorage.removeItem(LS_BACKUP);
+    render();
   });
 
   /* ---------------- Search & keyboard ---------------- */

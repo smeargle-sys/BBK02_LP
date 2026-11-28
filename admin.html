@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kelola — App Launcher</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%234f46e5'/><g fill='white'><rect x='22' y='22' width='24' height='24' rx='6'/><rect x='54' y='22' width='24' height='24' rx='6'/><rect x='22' y='54' width='24' height='24' rx='6'/><rect x='54' y='54' width='24' height='24' rx='6'/></g></svg>">
-  <link rel="stylesheet" href="assets/style.css">
-  <script src="config.js"></script>
+  <link rel="stylesheet" href="assets/style.css?v=3">
+  <script>
+    // Selalu ambil config.js terbaru (hindari cache browser 10 menit di GitHub Pages)
+    document.write('<script src="config.js?v=' + Date.now() + '"><\/script>');
+  </script>
   <script>
     // Terapkan tema sebelum render agar tidak berkedip
     (function () {
@@ -51,6 +54,21 @@
       <div class="chips" id="chips" role="tablist" aria-label="Filter kategori"></div>
     </div>
 
+    <div class="notice notice-warn" id="unsynced" hidden>
+      <div class="notice-text">
+        <strong>Ada perubahan yang belum diekspor.</strong>
+        <span>Daftar di halaman ini hanya tersimpan di browser ini dan berbeda dengan <code>config.js</code>
+        yang dilihat pengurus. Ekspor, ganti <code>config.js</code> di repo, lalu push.</span>
+      </div>
+      <button class="btn btn-primary" id="unsyncedExport" type="button">Ekspor config.js</button>
+    </div>
+
+    <div class="notice" id="backupNote" hidden>
+      <div class="notice-text"><span id="backupText"></span></div>
+      <button class="btn" id="restoreBtn" type="button">Pulihkan</button>
+      <button class="icon-btn" id="dismissBackup" type="button" aria-label="Hapus cadangan" title="Hapus cadangan">✕</button>
+    </div>
+
     <section class="editbar" id="editbar" hidden>
       <div class="editbar-info">
         <strong>Mode Kelola</strong>
@@ -64,10 +82,6 @@
         <button class="btn" id="importBtn" type="button">Impor JSON</button>
         <button class="btn btn-ghost-danger" id="resetBtn" type="button">Reset</button>
       </div>
-      <p class="local-note" id="localNote" hidden>
-        Perubahan tersimpan di browser ini saja. Klik <b>Ekspor config.js</b> lalu ganti file
-        <code>config.js</code> di server agar berlaku untuk semua pengguna.
-      </p>
     </section>
 
     <main id="content"></main>
@@ -135,6 +149,6 @@
   <input type="file" id="importFile" accept=".json,application/json" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/app.js"></script>
+  <script src="assets/app.js?v=3"></script>
 </body>
 </html>
