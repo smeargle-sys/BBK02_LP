@@ -5,7 +5,8 @@ Landing page statis untuk mengumpulkan daftar URL web app. Tanpa build, tanpa de
 ## Struktur
 
 ```
-index.html        Halaman utama
+index.html        Halaman viewer (read-only, ringkas) — URL yang dibagikan ke pengurus
+admin.html        Halaman Kelola (tambah/edit/urutkan app, ekspor config.js)
 config.js         ← Daftar app & pengaturan (edit di sini)
 assets/style.css  Tampilan
 assets/app.js     Logika (render, pencarian, mode kelola)
@@ -39,18 +40,22 @@ Pilihan `icon`:
 
 Pengaturan lain di `config.js`: `title`, `subtitle`, `logo`, `accent` (warna), `theme` (`auto`/`light`/`dark`), `openInNewTab`, `allowEdit`, `showClock`.
 
-### Cara 2 — lewat halaman (mode Kelola)
+### Cara 2 — lewat halaman Kelola (`admin.html`)
 
-1. Klik **Kelola** di kanan atas.
+1. Buka `admin.html`, klik **Kelola** di kanan atas.
 2. Tambah, edit, hapus, atau seret kartu untuk mengurutkan.
 3. Perubahan tersimpan di browser itu saja (localStorage).
 4. Klik **Ekspor config.js**, lalu ganti `config.js` di repo/server agar berlaku untuk semua orang.
 
-Untuk mematikan mode Kelola di produksi, set `allowEdit: false`.
+Halaman viewer (`index.html`) selalu membaca `config.js` dan tidak terpengaruh perubahan lokal.
+
+> Catatan: di hosting statis seperti GitHub Pages, `admin.html` tetap bisa dibuka siapa saja yang tahu alamatnya,
+> tetapi perubahan di sana hanya tersimpan di browser orang itu — tidak mengubah apa yang dilihat pengurus lain.
+> Satu-satunya cara mengubah daftar untuk semua orang adalah commit `config.js` ke repo.
 
 ## Menjalankan
 
-Buka `index.html` langsung di browser, atau jalankan server lokal:
+Buka `index.html` (viewer) atau `admin.html` (kelola) langsung di browser, atau jalankan server lokal:
 
 ```bash
 python3 -m http.server 8080

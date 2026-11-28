@@ -27,6 +27,15 @@
     return n;
   };
 
+  // Viewer = halaman read-only untuk dibagikan (index.html)
+  var VIEWER = document.body.getAttribute('data-mode') === 'viewer';
+
+  // addEventListener yang aman bila elemen tidak ada di halaman ini
+  function on(target, ev, fn) {
+    var n = typeof target === 'string' ? $(target) : target;
+    if (n) n.addEventListener(ev, fn);
+  }
+
   var uid = function () { return Math.random().toString(36).slice(2, 10); };
 
   function normalize(a) {
@@ -44,7 +53,8 @@
   }
 
   function loadApps() {
-    try {
+    // Viewer selalu membaca config.js, bukan perubahan lokal di browser
+    if (!VIEWER) try {
       var raw = localStorage.getItem(LS_APPS);
       if (raw) {
         var arr = JSON.parse(raw);
@@ -159,7 +169,7 @@
   /* ---------------- Header ---------------- */
   function renderHeader() {
     document.documentElement.style.setProperty('--accent', cfg.accent);
-    document.title = cfg.title;
+    document.title = VIEWER ? cfg.title : 'Kelola — ' + cfg.title;
     $('#title').textContent = cfg.title;
     $('#subtitle').textContent = cfg.subtitle;
     $('#subtitle').hidden = !cfg.subtitle;
@@ -175,7 +185,7 @@
       logo.textContent = cfg.logo || initials(cfg.title);
     }
 
-    $('#editBtn').hidden = !cfg.allowEdit;
+    if ($('#editBtn')) $('#editBtn').hidden = !cfg.allowEdit;
     $('#foot').textContent = '© ' + new Date().getFullYear() + ' ' + cfg.title;
   }
 
@@ -192,7 +202,7 @@
     if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = t;
   }
-  $('#themeBtn').addEventListener('click', function () {
+  on('#themeBtn', 'click', function () {
     var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem(LS_THEME, next);
     applyTheme(next);
@@ -336,6 +346,7 @@
         : 'Belum ada aplikasi. Tambahkan di config.js atau lewat tombol Kelola.';
     }
 
+    if (VIEWER) return;
     $('#editbar').hidden = !state.editing;
     $('#localNote').hidden = !state.local;
     $('#editBtn').classList.toggle('is-active', state.editing);
@@ -413,15 +424,15 @@
 
   function closeDialog() { dlg.close(); }
 
-  form.addEventListener('input', updatePreview);
-  $('#useFavicon').addEventListener('click', function () { form.icon.value = 'favicon'; updatePreview(); });
-  $('#dlgClose').addEventListener('click', closeDialog);
-  $('#cancelBtn').addEventListener('click', closeDialog);
-  $('#deleteBtn').addEventListener('click', function () {
+  on(form, 'input', updatePreview);
+  on('#useFavicon', 'click', function () { form.icon.value = 'favicon'; updatePreview(); });
+  on('#dlgClose', 'click', closeDialog);
+  on('#cancelBtn', 'click', closeDialog);
+  on('#deleteBtn', 'click', function () {
     if (state.editId && removeApp(state.editId)) closeDialog();
   });
 
-  form.addEventListener('submit', function (e) {
+  on(form, 'submit', function (e) {
     e.preventDefault();
     var err = $('#formError');
     var name = form.name.value.trim();
@@ -491,7 +502,9 @@
     setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
   }
 
-  $('#exportJsBtn').addEventListener('click', function () {
+  on('#addBtn', 'click', function () { openDialog(null); });
+
+  on('#exportJsBtn', 'click', function () {
     var out = Object.assign({}, cfg, { apps: cleanApps() });
     var text =
       '/**\n * Konfigurasi Landing Page — diekspor ' + new Date().toLocaleString('id-ID') + '\n' +
@@ -501,13 +514,13 @@
     toast('config.js diunduh');
   });
 
-  $('#exportJsonBtn').addEventListener('click', function () {
+  on('#exportJsonBtn', 'click', function () {
     download('apps.json', JSON.stringify(cleanApps(), null, 2), 'application/json');
     toast('apps.json diunduh');
   });
 
-  $('#importBtn').addEventListener('click', function () { $('#importFile').click(); });
-  $('#importFile').addEventListener('change', function (e) {
+  on('#importBtn', 'click', function () { $('#importFile').click(); });
+  on('#importFile', 'change', function (e) {
     var file = e.target.files[0];
     if (!file) return;
     var reader = new FileReader();
@@ -531,7 +544,7 @@
     reader.readAsText(file);
   });
 
-  $('#resetBtn').addEventListener('click', function () {
+  on('#resetBtn', 'click', function () {
     if (!confirm('Buang semua perubahan lokal dan kembali ke isi config.js?')) return;
     localStorage.removeItem(LS_APPS);
     apps = (cfg.apps || []).map(normalize);
@@ -557,20 +570,20 @@
 
   document.addEventListener('keydown', function (e) {
     var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    if (e.key === '/' && !typing && !dlg.open) {
+    if (e.key === '/' && !typing && !(dlg && dlg.open)) {
       e.preventDefault();
       search.focus();
     }
   });
 
-  $('#editBtn').addEventListener('click', function () {
+  on('#editBtn', 'click', function () {
     state.editing = !state.editing;
     render();
   });
 
   /* ---------------- Init ---------------- */
   renderHeader();
-  if (cfg.showClock) {
+  if (cfg.showClock && $('#clock')) {
     $('#clock').hidden = false;
     tickClock();
     setInterval(tickClock, 15000);

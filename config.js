@@ -16,7 +16,7 @@
  *    category    (opsional) Nama grup; app dikelompokkan per kategori
  *    newTab      (opsional) true/false, menimpa setting openInNewTab
  *
- *  Tips: buka tombol "Kelola" di halaman untuk menambah/mengedit app
+ *  Tips: buka admin.html → tombol "Kelola" untuk menambah/mengedit app
  *  secara visual, lalu klik "Ekspor config.js" dan ganti file ini.
  * ============================================================
  */
@@ -27,7 +27,7 @@ window.LP_CONFIG = {
   accent: "#4f46e5",     // warna aksen
   theme: "auto",         // "auto" | "light" | "dark"
   openInNewTab: true,
-  allowEdit: true,       // false = sembunyikan tombol "Kelola"
+  allowEdit: true,       // false = sembunyikan tombol "Kelola" di admin.html
   showClock: true,
 
   apps: [
